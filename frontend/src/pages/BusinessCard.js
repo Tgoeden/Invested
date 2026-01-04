@@ -744,6 +744,12 @@ export default function BusinessCard() {
         onClose={() => setShowJourneyModal(false)}
         onSubmit={handleStartJourney}
       />
+
+      <InstallModal
+        isOpen={showInstallModal}
+        onClose={() => setShowInstallModal(false)}
+        logoUrl={design.logo_url || design.profile_photo_url}
+      />
     </div>
   );
 }
