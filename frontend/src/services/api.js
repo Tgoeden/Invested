@@ -24,6 +24,27 @@ export const api = {
     return response.data;
   },
 
+  uploadImage: async (file, imageType = 'logo') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('image_type', imageType);
+    
+    const response = await axios.post(`${API_URL}/upload/image?image_type=${imageType}`, formData, {
+      headers: {
+        ...getAuthHeaders(),
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
+  deleteImage: async (imageType) => {
+    const response = await axios.delete(`${API_URL}/upload/image/${imageType}`, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
   updateAppName: async (appName) => {
     const response = await axios.put(`${API_URL}/card/app-name`, { app_name: appName }, {
       headers: getAuthHeaders()
