@@ -340,7 +340,8 @@ async def register_salesperson(data: SalespersonCreate):
         "card_config": CardConfig().model_dump(),
         "journey_config": default_journey.model_dump(),
         "sales_goals": SalesGoals().model_dump(),
-        "daily_activities": []
+        "daily_activities": [],
+        "onboarding_complete": False  # Track onboarding status
     }
     
     await db.salespersons.insert_one(salesperson)
@@ -357,7 +358,8 @@ async def register_salesperson(data: SalespersonCreate):
             "title": data.title or "Sales Professional",
             "subscription_status": SubscriptionStatus.PENDING,
             "app_name": salesperson["app_name"],
-            "pin": salesperson["pin"]
+            "pin": salesperson["pin"],
+            "onboarding_complete": False
         }
     }
 
