@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { Palette, Type, Image, Plus, Trash2, Save, Eye, GripVertical } from 'lucide-react';
+import { Palette, Type, Image, Plus, Trash2, Save, Eye, GripVertical, Upload, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
