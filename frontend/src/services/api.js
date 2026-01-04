@@ -8,6 +8,13 @@ const getAuthHeaders = () => {
 };
 
 export const api = {
+  completeOnboarding: async () => {
+    const response = await axios.post(`${API_URL}/auth/complete-onboarding`, {}, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
   // Card Config
   getCardConfig: async (salespersonId, preview = false) => {
     const url = preview 
