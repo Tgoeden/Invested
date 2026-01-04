@@ -766,11 +766,14 @@ async def update_customer_journey(customer_id: str, data: JourneyUpdate):
     
     return {"success": True, "temperature": temperature}
 
+class TopClientUpdate(BaseModel):
+    is_top: bool
+
 @api_router.put("/customers/{customer_id}/top-client")
-async def toggle_top_client(customer_id: str, is_top: bool, salesperson: dict = Depends(get_current_salesperson)):
+async def toggle_top_client(customer_id: str, data: TopClientUpdate, salesperson: dict = Depends(get_current_salesperson)):
     """Toggle top client status"""
     # Check current top clients count
-    if is_top:
+    if data.is_top:
         top_count = await db.customers.count_documents({
             "salesperson_id": salesperson["id"],
             "is_top_client": True
@@ -780,7 +783,7 @@ async def toggle_top_client(customer_id: str, is_top: bool, salesperson: dict = 
     
     await db.customers.update_one(
         {"id": customer_id, "salesperson_id": salesperson["id"]},
-        {"$set": {"is_top_client": is_top}}
+        {"$set": {"is_top_client": data.is_top}}
     )
     return {"success": True}
 
