@@ -1072,11 +1072,57 @@ async def clear_demo_data():
 # ============== ROOT ROUTES ==============
 @api_router.get("/")
 async def root():
-    return {"message": "InVested Partners - Digital Business Card API", "version": "1.0.0"}
+    return {"message": "Pace Path - Digital Business Card API", "version": "1.0.0"}
 
 @api_router.get("/health")
 async def health():
     return {"status": "healthy"}
+
+@api_router.get("/manifest/{salesperson_id}")
+async def get_dynamic_manifest(salesperson_id: str):
+    """Generate dynamic PWA manifest with salesperson's logo as icon"""
+    salesperson = await db.salespersons.find_one({"id": salesperson_id}, {"_id": 0})
+    
+    # Default icon
+    default_icon = "/icon-192.png"
+    icon_url = default_icon
+    
+    if salesperson:
+        card_config = salesperson.get("card_config", {})
+        design = card_config.get("design", {})
+        # Use logo_url or profile_photo_url as the app icon
+        custom_icon = design.get("logo_url") or design.get("profile_photo_url")
+        if custom_icon:
+            icon_url = custom_icon
+    
+    manifest = {
+        "short_name": "Pace Path",
+        "name": "Pace Path",
+        "description": "Move forward at your own pace",
+        "icons": [
+            {
+                "src": icon_url,
+                "type": "image/png",
+                "sizes": "192x192",
+                "purpose": "any maskable"
+            },
+            {
+                "src": icon_url,
+                "type": "image/png", 
+                "sizes": "512x512",
+                "purpose": "any maskable"
+            }
+        ],
+        "start_url": f"/card/{salesperson_id}",
+        "display": "standalone",
+        "theme_color": "#0f0f10",
+        "background_color": "#050505",
+        "orientation": "portrait-primary",
+        "scope": "/",
+        "prefer_related_applications": False
+    }
+    
+    return JSONResponse(content=manifest, media_type="application/manifest+json")
 
 # Include the router
 app.include_router(api_router)
