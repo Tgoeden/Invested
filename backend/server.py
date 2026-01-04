@@ -396,8 +396,12 @@ async def get_me(salesperson: dict = Depends(get_current_salesperson)):
     }
 
 # ============== ROUTES: MASTER ADMIN ==============
+class AdminLogin(BaseModel):
+    username: str
+    pin: str
+
 @api_router.post("/admin/login")
-async def admin_login(username: str, pin: str):
+async def admin_login(data: AdminLogin):
     if username != MASTER_ADMIN_USERNAME or pin != MASTER_ADMIN_PIN:
         raise HTTPException(status_code=401, detail="Invalid admin credentials")
     
