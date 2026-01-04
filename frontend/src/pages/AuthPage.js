@@ -138,8 +138,8 @@ export default function AuthPage({ isAdmin = false }) {
           <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mx-auto mb-4 glow-primary">
             <Car className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-black tracking-tight">AutoConnect</h1>
-          <p className="text-zinc-500 mt-2">Digital Business Cards for Auto Sales</p>
+          <h1 className="text-3xl font-black tracking-tight">Pace Path</h1>
+          <p className="text-zinc-500 mt-2">Move forward at your own pace</p>
         </div>
 
         <Tabs defaultValue="login" className="animate-slide-up">
