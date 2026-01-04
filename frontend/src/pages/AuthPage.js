@@ -36,9 +36,14 @@ export default function AuthPage({ isAdmin = false }) {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(loginEmail, loginPassword);
+      const user = await login(loginEmail, loginPassword);
       toast.success('Welcome back!');
-      navigate('/dashboard');
+      // Redirect based on onboarding status
+      if (!user.onboarding_complete) {
+        navigate('/onboarding');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Login failed');
     } finally {
@@ -51,8 +56,8 @@ export default function AuthPage({ isAdmin = false }) {
     setLoading(true);
     try {
       await register(registerData);
-      toast.success('Account created! Complete your setup.');
-      navigate('/dashboard/billing');
+      toast.success('Account created! Let\'s set up your card.');
+      navigate('/onboarding');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Registration failed');
     } finally {
