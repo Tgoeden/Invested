@@ -419,10 +419,88 @@ async def get_all_salespersons(credentials: HTTPAuthorizationCredentials = Depen
     
     salespersons = await db.salespersons.find(
         {},
-        {"_id": 0, "id": 1, "name": 1, "email": 1, "subscription_status": 1, "subscription_end_date": 1, "created_at": 1}
+        {"_id": 0, "id": 1, "name": 1, "email": 1, "subscription_status": 1, "subscription_end_date": 1, "created_at": 1, "is_demo": 1}
     ).to_list(1000)
     
     return salespersons
+
+class AdminCreateDemo(BaseModel):
+    name: str
+    email: str
+    phone: str
+    dealership: Optional[str] = ""
+    title: Optional[str] = "Sales Professional"
+
+@api_router.post("/admin/create-demo")
+async def admin_create_demo_salesperson(data: AdminCreateDemo, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Admin creates a demo salesperson account for demonstration purposes"""
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    payload = decode_token(credentials.credentials)
+    if payload.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    existing = await db.salespersons.find_one({"email": data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    salesperson_id = str(uuid.uuid4())
+    default_journey = get_default_journey()
+    
+    # Demo accounts are fully active and shareable
+    salesperson = {
+        "id": salesperson_id,
+        "email": data.email,
+        "password_hash": hash_password("demo123"),  # Default password for demos
+        "name": data.name,
+        "phone": data.phone,
+        "dealership": data.dealership or "",
+        "title": data.title or "Sales Professional",
+        "subscription_status": SubscriptionStatus.ACTIVE,
+        "subscription_end_date": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
+        "setup_fee_paid": True,
+        "grace_period_end": None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "app_name": f"{data.name}'s Auto Sales",
+        "pin": "1234",
+        "card_config": CardConfig().model_dump(),
+        "journey_config": default_journey.model_dump(),
+        "sales_goals": SalesGoals().model_dump(),
+        "is_demo": True  # Mark as demo account
+    }
+    
+    await db.salespersons.insert_one(salesperson)
+    
+    return {
+        "success": True,
+        "salesperson_id": salesperson_id,
+        "email": data.email,
+        "password": "demo123",
+        "message": "Demo account created"
+    }
+
+@api_router.delete("/admin/salespersons/{salesperson_id}")
+async def admin_delete_salesperson(salesperson_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Admin deletes a salesperson and all their data"""
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    payload = decode_token(credentials.credentials)
+    if payload.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Delete salesperson
+    result = await db.salespersons.delete_one({"id": salesperson_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Salesperson not found")
+    
+    # Delete associated data
+    await db.customers.delete_many({"salesperson_id": salesperson_id})
+    await db.daily_activities.delete_many({"salesperson_id": salesperson_id})
+    await db.payment_transactions.delete_many({"salesperson_id": salesperson_id})
+    
+    return {"success": True, "message": "Salesperson and all associated data deleted"}
 
 # ============== ROUTES: STRIPE PAYMENTS ==============
 @api_router.post("/payments/checkout/setup")
@@ -604,14 +682,20 @@ async def get_payment_history(salesperson: dict = Depends(get_current_salesperso
 
 # ============== ROUTES: CARD CONFIG ==============
 @api_router.get("/card/config/{salesperson_id}")
-async def get_card_config(salesperson_id: str):
-    """Public endpoint - get card config for viewing"""
+async def get_card_config(salesperson_id: str, preview: Optional[str] = None):
+    """Public endpoint - get card config for viewing
+    
+    Args:
+        preview: If 'true', allows owner to preview their own card even if not subscribed
+    """
     salesperson = await db.salespersons.find_one({"id": salesperson_id}, {"_id": 0})
     if not salesperson:
         raise HTTPException(status_code=404, detail="Salesperson not found")
     
     # Check subscription status
     status = salesperson.get("subscription_status", "pending")
+    is_preview_mode = preview == "true"
+    
     if status == SubscriptionStatus.SUSPENDED:
         return {
             "suspended": True,
@@ -619,15 +703,26 @@ async def get_card_config(salesperson_id: str):
             "name": salesperson.get("name", "")
         }
     
+    # If not active/subscribed and not in preview mode, block public access
+    if status not in [SubscriptionStatus.ACTIVE, SubscriptionStatus.GRACE] and not is_preview_mode:
+        return {
+            "not_subscribed": True,
+            "name": salesperson.get("name", ""),
+            "message": "This card is not yet active. The owner needs to complete their subscription."
+        }
+    
     return {
         "suspended": False,
+        "not_subscribed": False,
+        "is_preview": is_preview_mode and status not in [SubscriptionStatus.ACTIVE, SubscriptionStatus.GRACE],
         "id": salesperson["id"],
         "name": salesperson["name"],
         "title": salesperson.get("title", ""),
         "dealership": salesperson.get("dealership", ""),
         "app_name": salesperson.get("app_name", ""),
         "card_config": salesperson.get("card_config", {}),
-        "journey_config": salesperson.get("journey_config", {})
+        "journey_config": salesperson.get("journey_config", {}),
+        "pin": salesperson.get("pin", "1234")
     }
 
 @api_router.put("/card/config")
@@ -684,9 +779,12 @@ async def register_customer(salesperson_id: str, data: CustomerCreate):
     if not salesperson:
         raise HTTPException(status_code=404, detail="Salesperson not found")
     
-    # Check subscription
-    if salesperson.get("subscription_status") == SubscriptionStatus.SUSPENDED:
+    # Check subscription - must be active or grace period to allow customer registration
+    status = salesperson.get("subscription_status", "pending")
+    if status == SubscriptionStatus.SUSPENDED:
         raise HTTPException(status_code=403, detail="Service temporarily unavailable")
+    if status not in [SubscriptionStatus.ACTIVE, SubscriptionStatus.GRACE]:
+        raise HTTPException(status_code=403, detail="Subscription required to accept customers")
     
     customer_id = str(uuid.uuid4())
     customer = {
