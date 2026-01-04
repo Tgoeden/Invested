@@ -305,7 +305,11 @@ def get_default_journey() -> JourneyConfig:
 # ============== ROUTES: AUTH ==============
 @api_router.post("/auth/register")
 async def register_salesperson(data: SalespersonCreate):
-    existing = await db.salespersons.find_one({"email": data.email})
+    # Case-insensitive email check
+    email_lower = data.email.lower()
+    existing = await db.salespersons.find_one(
+        {"email": {"$regex": f"^{email_lower}$", "$options": "i"}}
+    )
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
@@ -314,7 +318,7 @@ async def register_salesperson(data: SalespersonCreate):
     
     salesperson = {
         "id": salesperson_id,
-        "email": data.email,
+        "email": email_lower,  # Store as lowercase
         "password_hash": hash_password(data.password),
         "name": data.name,
         "phone": data.phone,
@@ -334,7 +338,7 @@ async def register_salesperson(data: SalespersonCreate):
     }
     
     await db.salespersons.insert_one(salesperson)
-    token = create_token({"sub": salesperson_id, "email": data.email})
+    token = create_token({"sub": salesperson_id, "email": email_lower})
     
     return {
         "token": token,
