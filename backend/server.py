@@ -651,8 +651,11 @@ async def update_app_name(data: AppNameUpdate, salesperson: dict = Depends(get_c
     )
     return {"success": True}
 
+class PinUpdate(BaseModel):
+    pin: str
+
 @api_router.put("/card/pin")
-async def update_pin(pin: str, salesperson: dict = Depends(get_current_salesperson)):
+async def update_pin(data: PinUpdate, salesperson: dict = Depends(get_current_salesperson)):
     """Update dashboard PIN"""
     if len(pin) != 4 or not pin.isdigit():
         raise HTTPException(status_code=400, detail="PIN must be 4 digits")
