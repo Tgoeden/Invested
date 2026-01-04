@@ -657,7 +657,7 @@ class PinUpdate(BaseModel):
 @api_router.put("/card/pin")
 async def update_pin(data: PinUpdate, salesperson: dict = Depends(get_current_salesperson)):
     """Update dashboard PIN"""
-    if len(pin) != 4 or not pin.isdigit():
+    if len(data.pin) != 4 or not data.pin.isdigit():
         raise HTTPException(status_code=400, detail="PIN must be 4 digits")
     
     await db.salespersons.update_one(
