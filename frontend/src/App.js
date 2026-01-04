@@ -11,8 +11,9 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import SuspendedPage from "./pages/SuspendedPage";
+import OnboardingWizard from "./pages/OnboardingWizard";
 
-// Protected Route Component
+// Protected Route Component - redirects to onboarding if not complete
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   
@@ -26,6 +27,35 @@ const ProtectedRoute = ({ children }) => {
   
   if (!user) {
     return <Navigate to="/auth" replace />;
+  }
+  
+  // Redirect to onboarding if not complete (unless already on onboarding)
+  if (!user.onboarding_complete && window.location.pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace />;
+  }
+  
+  return children;
+};
+
+// Onboarding Route - only accessible if not complete
+const OnboardingRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#050505' }}>
+        <div className="spinner" />
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+  
+  // If onboarding already complete, go to dashboard
+  if (user.onboarding_complete) {
+    return <Navigate to="/dashboard" replace />;
   }
   
   return children;
@@ -111,6 +141,13 @@ function AppContent() {
         
         {/* Payment Routes */}
         <Route path="/payment/success" element={<PaymentSuccess />} />
+        
+        {/* Onboarding Route */}
+        <Route path="/onboarding" element={
+          <OnboardingRoute>
+            <OnboardingWizard />
+          </OnboardingRoute>
+        } />
         
         {/* Protected Routes */}
         <Route path="/dashboard/*" element={
