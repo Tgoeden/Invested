@@ -63,7 +63,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const adminLogin = async (username, pin) => {
-    const response = await axios.post(`${API_URL}/admin/login?username=${username}&pin=${pin}`);
+    const response = await axios.post(`${API_URL}/admin/login`, { username, pin });
     const { token: newToken } = response.data;
     localStorage.setItem('token', newToken);
     localStorage.setItem('isAdmin', 'true');
