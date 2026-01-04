@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autoconnect-v1';
+const CACHE_NAME = 'pacepath-v1';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -83,6 +83,6 @@ self.addEventListener('push', (event) => {
   };
   
   event.waitUntil(
-    self.registration.showNotification('AutoConnect', options)
+    self.registration.showNotification('Pace Path', options)
   );
 });
