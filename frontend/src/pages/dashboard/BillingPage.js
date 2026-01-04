@@ -75,7 +75,7 @@ export default function BillingPage() {
         <div className="flex items-start justify-between mb-6">
           <div>
             <h2 className="text-xl font-bold">Current Plan</h2>
-            <p className="text-sm text-zinc-500 mt-1">AutoConnect Pro</p>
+            <p className="text-sm text-zinc-500 mt-1">Pace Path Pro</p>
           </div>
           <div className={`px-3 py-1.5 rounded-full text-sm font-medium
             ${user?.subscription_status === 'active' ? 'bg-green-500/20 text-green-500' :
