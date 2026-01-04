@@ -174,6 +174,48 @@ const PurposeModal = ({ isOpen, onClose, statement, buttonText }) => {
   );
 };
 
+const InstallModal = ({ isOpen, onClose, logoUrl }) => {
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="glass max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="text-center text-xl">Install Pace Path</DialogTitle>
+        </DialogHeader>
+        <div className="mt-4 space-y-4">
+          {logoUrl && (
+            <div className="flex justify-center mb-4">
+              <img src={logoUrl} alt="App Icon" className="w-20 h-20 rounded-2xl object-cover" />
+            </div>
+          )}
+          <div className="p-4 rounded-lg bg-white/5">
+            <h3 className="font-semibold mb-2 flex items-center gap-2">
+              <span className="text-lg">📱</span> iPhone (Safari)
+            </h3>
+            <ol className="text-sm text-zinc-400 space-y-1 list-decimal list-inside">
+              <li>Tap the Share button (square with arrow)</li>
+              <li>Scroll down and tap "Add to Home Screen"</li>
+              <li>Tap "Add" to confirm</li>
+            </ol>
+          </div>
+          <div className="p-4 rounded-lg bg-white/5">
+            <h3 className="font-semibold mb-2 flex items-center gap-2">
+              <span className="text-lg">🤖</span> Android (Chrome)
+            </h3>
+            <ol className="text-sm text-zinc-400 space-y-1 list-decimal list-inside">
+              <li>Tap the three dots menu (⋮)</li>
+              <li>Tap "Add to Home Screen" or "Install App"</li>
+              <li>Tap "Add" to confirm</li>
+            </ol>
+          </div>
+          <p className="text-xs text-zinc-500 text-center">
+            The app will appear on your home screen with quick access to this card
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const StartJourneyModal = ({ isOpen, onClose, onSubmit }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -235,8 +277,26 @@ export default function BusinessCard() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [showPurposeModal, setShowPurposeModal] = useState(false);
   const [showJourneyModal, setShowJourneyModal] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [notSubscribed, setNotSubscribed] = useState(false);
+
+  // Set up dynamic manifest for PWA
+  useEffect(() => {
+    // Update manifest link to use dynamic manifest from API
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    if (manifestLink && salespersonId) {
+      const apiUrl = process.env.REACT_APP_BACKEND_URL;
+      manifestLink.href = `${apiUrl}/api/manifest/${salespersonId}`;
+    }
+    
+    return () => {
+      // Reset to default manifest when leaving
+      if (manifestLink) {
+        manifestLink.href = '/manifest.json';
+      }
+    };
+  }, [salespersonId]);
 
   useEffect(() => {
     loadCardData();
