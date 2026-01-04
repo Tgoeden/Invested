@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
-import { Phone, Mail, Globe, MessageSquare, MapPin, Facebook, Instagram, Linkedin, Twitter, Share2, QrCode, ChevronRight, AlertTriangle } from 'lucide-react';
+import { Phone, Mail, Globe, MessageSquare, MapPin, Facebook, Instagram, Linkedin, Twitter, Share2, QrCode, ChevronRight, AlertTriangle, Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -225,6 +225,7 @@ const StartJourneyModal = ({ isOpen, onClose, onSubmit }) => {
 
 export default function BusinessCard() {
   const { salespersonId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [cardData, setCardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -234,18 +235,32 @@ export default function BusinessCard() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [showPurposeModal, setShowPurposeModal] = useState(false);
   const [showJourneyModal, setShowJourneyModal] = useState(false);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [notSubscribed, setNotSubscribed] = useState(false);
 
   useEffect(() => {
     loadCardData();
-  }, [salespersonId]);
+  }, [salespersonId, searchParams]);
 
   const loadCardData = async () => {
     try {
-      const data = await api.getCardConfig(salespersonId);
+      // Check if this is a preview request (owner viewing their own card)
+      const isPreview = searchParams.get('preview') === 'true';
+      const data = await api.getCardConfig(salespersonId, isPreview);
+      
       if (data.suspended) {
         navigate(`/suspended/${salespersonId}`, { state: { phone: data.phone, name: data.name } });
         return;
       }
+      
+      if (data.not_subscribed && !isPreview) {
+        setNotSubscribed(true);
+        setCardData({ name: data.name });
+        setLoading(false);
+        return;
+      }
+      
+      setIsPreviewMode(data.is_preview || false);
       setCardData(data);
     } catch (error) {
       toast.error('Failed to load card');
@@ -307,6 +322,32 @@ export default function BusinessCard() {
     );
   }
 
+  // Show not subscribed page for public visitors
+  if (notSubscribed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: '#050505' }}>
+        <div className="text-center max-w-md">
+          <div className="w-20 h-20 rounded-full bg-yellow-500/20 flex items-center justify-center mx-auto mb-6">
+            <Lock className="w-10 h-10 text-yellow-500" />
+          </div>
+          <h1 className="text-2xl font-bold mb-4">Card Not Yet Active</h1>
+          <p className="text-zinc-400 mb-6">
+            {cardData.name}'s digital business card is currently being set up and is not yet available for sharing.
+          </p>
+          <p className="text-sm text-zinc-600">
+            If you're the owner, log in to complete your subscription and activate your card.
+          </p>
+          <button
+            onClick={() => navigate('/auth')}
+            className="btn-primary mt-6"
+          >
+            Owner Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const { card_config: config, journey_config: journey } = cardData;
   const design = config?.design || {};
   const contact = config?.contact || {};
@@ -322,11 +363,22 @@ export default function BusinessCard() {
     }
   };
 
+  // Check if sharing/journey should be blocked (preview mode = not subscribed owner)
+  const canShare = !isPreviewMode;
+  const canStartJourney = !isPreviewMode;
+
   return (
     <div 
       className="min-h-screen"
       style={{ backgroundColor: design.background_color || '#050505' }}
     >
+      {/* Preview Mode Banner */}
+      {isPreviewMode && (
+        <div className="sticky top-0 z-50 bg-yellow-500 text-black px-4 py-2 text-center text-sm font-medium">
+          <Lock className="w-4 h-4 inline mr-2" />
+          Preview Mode - Complete your subscription to share this card
+        </div>
+      )}
       {/* Background Texture Overlay */}
       {design.border_texture && (
         <div 
@@ -368,8 +420,8 @@ export default function BusinessCard() {
             )}
           </div>
           <button 
-            onClick={() => setShowShareModal(true)}
-            className="p-3 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+            onClick={() => canShare ? setShowShareModal(true) : toast.error('Complete subscription to share')}
+            className={`p-3 rounded-full transition-colors ${canShare ? 'bg-white/5 hover:bg-white/10' : 'bg-white/5 opacity-50 cursor-not-allowed'}`}
             data-testid="share-btn"
           >
             <Share2 className="w-5 h-5" style={{ color: design.accent_color || '#3b82f6' }} />
@@ -568,14 +620,22 @@ export default function BusinessCard() {
         {/* Journey CTA */}
         <div className="mt-auto pt-8 animate-slide-up stagger-5" style={{ opacity: 0 }}>
           <button
-            onClick={() => setShowJourneyModal(true)}
-            className="btn-primary w-full text-lg animate-pulse-glow"
+            onClick={() => canStartJourney ? setShowJourneyModal(true) : toast.error('Card owner needs to complete subscription')}
+            className={`w-full text-lg ${canStartJourney ? 'btn-primary animate-pulse-glow' : 'btn-primary opacity-50 cursor-not-allowed'}`}
+            disabled={!canStartJourney}
             data-testid="journey-cta-btn"
           >
-            Start Your {journey?.name || 'Journey'}
+            {isPreviewMode ? (
+              <>
+                <Lock className="w-4 h-4 inline mr-2" />
+                Subscribe to Enable
+              </>
+            ) : (
+              `Start Your ${journey?.name || 'Journey'}`
+            )}
           </button>
           <p className="text-center text-zinc-500 text-sm mt-3">
-            Move forward at your own pace
+            {isPreviewMode ? 'Complete subscription to accept customers' : 'Move forward at your own pace'}
           </p>
         </div>
 
