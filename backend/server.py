@@ -647,7 +647,7 @@ async def update_app_name(data: AppNameUpdate, salesperson: dict = Depends(get_c
     """Update app name"""
     await db.salespersons.update_one(
         {"id": salesperson["id"]},
-        {"$set": {"app_name": app_name}}
+        {"$set": {"app_name": data.app_name}}
     )
     return {"success": True}
 
