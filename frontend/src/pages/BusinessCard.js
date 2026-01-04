@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
-import { Phone, Mail, Globe, MessageSquare, MapPin, Facebook, Instagram, Linkedin, Twitter, Share2, QrCode, ChevronRight, AlertTriangle, Lock } from 'lucide-react';
+import { Phone, Mail, Globe, MessageSquare, MapPin, Facebook, Instagram, Linkedin, Twitter, Share2, QrCode, ChevronRight, AlertTriangle, Lock, Download } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
