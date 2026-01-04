@@ -742,7 +742,7 @@ async def update_customer_journey(customer_id: str, data: JourneyUpdate):
     
     # Calculate temperature based on progress
     total_stages = 6
-    progress = (stage + 1) / total_stages
+    progress = (data.stage + 1) / total_stages
     if progress >= 0.7:
         temperature = CustomerTemperature.HOT
     elif progress >= 0.4:
@@ -752,12 +752,12 @@ async def update_customer_journey(customer_id: str, data: JourneyUpdate):
     
     # Merge answers
     existing_answers = customer.get("journey_answers", {})
-    existing_answers.update(answers)
+    existing_answers.update(data.answers)
     
     await db.customers.update_one(
         {"id": customer_id},
         {"$set": {
-            "journey_stage": stage,
+            "journey_stage": data.stage,
             "journey_answers": existing_answers,
             "temperature": temperature,
             "last_activity": datetime.now(timezone.utc).isoformat()
