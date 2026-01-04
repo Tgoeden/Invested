@@ -271,7 +271,10 @@ export default function BusinessCard() {
 
   const handlePinSuccess = () => {
     setShowPinModal(false);
-    navigate('/dashboard');
+    // Store token for the salesperson to access their dashboard
+    // For now, redirect to login page with salesperson context
+    // The user needs to be logged in as that salesperson to access dashboard
+    navigate('/auth', { state: { fromCard: true, salespersonId } });
   };
 
   const handleStartJourney = async (data) => {

@@ -20,8 +20,16 @@ export const AuthProvider = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+    const storedIsAdmin = localStorage.getItem('isAdmin') === 'true';
     if (token) {
-      fetchUser();
+      if (storedIsAdmin) {
+        // Admin user - don't fetch /auth/me
+        setUser({ name: 'InVested Partners', role: 'admin' });
+        setIsAdmin(true);
+        setLoading(false);
+      } else {
+        fetchUser();
+      }
     } else {
       setLoading(false);
     }

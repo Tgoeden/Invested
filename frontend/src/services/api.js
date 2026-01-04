@@ -22,14 +22,14 @@ export const api = {
   },
 
   updateAppName: async (appName) => {
-    const response = await axios.put(`${API_URL}/card/app-name?app_name=${encodeURIComponent(appName)}`, {}, {
+    const response = await axios.put(`${API_URL}/card/app-name`, { app_name: appName }, {
       headers: getAuthHeaders()
     });
     return response.data;
   },
 
   updatePin: async (pin) => {
-    const response = await axios.put(`${API_URL}/card/pin?pin=${pin}`, {}, {
+    const response = await axios.put(`${API_URL}/card/pin`, { pin }, {
       headers: getAuthHeaders()
     });
     return response.data;
@@ -62,12 +62,12 @@ export const api = {
   },
 
   updateCustomerJourney: async (customerId, stage, answers) => {
-    const response = await axios.put(`${API_URL}/customers/${customerId}/journey?stage=${stage}`, answers);
+    const response = await axios.put(`${API_URL}/customers/${customerId}/journey`, { stage, answers });
     return response.data;
   },
 
   toggleTopClient: async (customerId, isTop) => {
-    const response = await axios.put(`${API_URL}/customers/${customerId}/top-client?is_top=${isTop}`, {}, {
+    const response = await axios.put(`${API_URL}/customers/${customerId}/top-client`, { is_top: isTop }, {
       headers: getAuthHeaders()
     });
     return response.data;
