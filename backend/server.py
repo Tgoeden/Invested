@@ -639,8 +639,11 @@ async def update_card_config(config: CardConfig, salesperson: dict = Depends(get
     )
     return {"success": True}
 
+class AppNameUpdate(BaseModel):
+    app_name: str
+
 @api_router.put("/card/app-name")
-async def update_app_name(app_name: str, salesperson: dict = Depends(get_current_salesperson)):
+async def update_app_name(data: AppNameUpdate, salesperson: dict = Depends(get_current_salesperson)):
     """Update app name"""
     await db.salespersons.update_one(
         {"id": salesperson["id"]},
