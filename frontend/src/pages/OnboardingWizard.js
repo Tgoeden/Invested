@@ -173,6 +173,7 @@ export default function OnboardingWizard() {
       await api.updateCardConfig(config);
       
       // Mark onboarding as complete
+      await api.completeOnboarding();
       await refreshUser();
       
       toast.success('Your Pace Path card is ready!');
