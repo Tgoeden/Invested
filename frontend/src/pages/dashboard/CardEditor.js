@@ -373,25 +373,116 @@ export default function CardEditor() {
             {/* Images */}
             <div className="card">
               <h3 className="font-bold mb-4">Images</h3>
-              <div className="space-y-4">
+              <div className="space-y-6">
+                {/* Logo Upload */}
                 <div>
-                  <Label className="label-base">Logo URL</Label>
-                  <Input
-                    value={design.logo_url || ''}
-                    onChange={(e) => updateDesign('logo_url', e.target.value)}
-                    placeholder="https://..."
-                    className="input-base"
-                    data-testid="logo-url-input"
+                  <Label className="label-base">Logo / App Icon</Label>
+                  <input
+                    type="file"
+                    ref={logoInputRef}
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(e) => handleImageUpload(e.target.files?.[0], 'logo')}
+                    className="hidden"
+                    data-testid="logo-file-input"
                   />
+                  
+                  {design.logo_url ? (
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
+                      <img 
+                        src={design.logo_url} 
+                        alt="Logo" 
+                        className="w-16 h-16 rounded-lg object-cover"
+                      />
+                      <div className="flex-1">
+                        <p className="text-sm text-zinc-400">Logo uploaded</p>
+                        <p className="text-xs text-zinc-600 truncate max-w-[200px]">
+                          {design.logo_url.split('/').pop()}
+                        </p>
+                      </div>
+                      <Button
+                        onClick={() => handleDeleteImage('logo')}
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:bg-red-500/10"
+                        disabled={uploadingLogo}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={uploadingLogo}
+                      className="w-full p-6 rounded-xl border-2 border-dashed border-white/10 hover:border-white/20 transition-colors flex flex-col items-center gap-2"
+                      data-testid="logo-upload-btn"
+                    >
+                      {uploadingLogo ? (
+                        <div className="spinner" />
+                      ) : (
+                        <>
+                          <Upload className="w-8 h-8 text-zinc-500" />
+                          <span className="text-sm text-zinc-400">Click to upload logo</span>
+                          <span className="text-xs text-zinc-600">JPEG, PNG, WebP, GIF (max 5MB)</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <p className="text-xs text-zinc-600 mt-2">This will be the app icon when customers install Pace Path</p>
                 </div>
+
+                {/* Profile Photo Upload */}
                 <div>
-                  <Label className="label-base">Profile Photo URL</Label>
-                  <Input
-                    value={design.profile_photo_url || ''}
-                    onChange={(e) => updateDesign('profile_photo_url', e.target.value)}
-                    placeholder="https://..."
-                    className="input-base"
+                  <Label className="label-base">Profile Photo</Label>
+                  <input
+                    type="file"
+                    ref={profileInputRef}
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(e) => handleImageUpload(e.target.files?.[0], 'profile')}
+                    className="hidden"
+                    data-testid="profile-file-input"
                   />
+                  
+                  {design.profile_photo_url ? (
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
+                      <img 
+                        src={design.profile_photo_url} 
+                        alt="Profile" 
+                        className="w-16 h-16 rounded-full object-cover"
+                      />
+                      <div className="flex-1">
+                        <p className="text-sm text-zinc-400">Photo uploaded</p>
+                        <p className="text-xs text-zinc-600 truncate max-w-[200px]">
+                          {design.profile_photo_url.split('/').pop()}
+                        </p>
+                      </div>
+                      <Button
+                        onClick={() => handleDeleteImage('profile')}
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:bg-red-500/10"
+                        disabled={uploadingProfile}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => profileInputRef.current?.click()}
+                      disabled={uploadingProfile}
+                      className="w-full p-6 rounded-xl border-2 border-dashed border-white/10 hover:border-white/20 transition-colors flex flex-col items-center gap-2"
+                      data-testid="profile-upload-btn"
+                    >
+                      {uploadingProfile ? (
+                        <div className="spinner" />
+                      ) : (
+                        <>
+                          <Upload className="w-8 h-8 text-zinc-500" />
+                          <span className="text-sm text-zinc-400">Click to upload profile photo</span>
+                          <span className="text-xs text-zinc-600">JPEG, PNG, WebP, GIF (max 5MB)</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
