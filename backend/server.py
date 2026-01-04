@@ -402,7 +402,7 @@ class AdminLogin(BaseModel):
 
 @api_router.post("/admin/login")
 async def admin_login(data: AdminLogin):
-    if username != MASTER_ADMIN_USERNAME or pin != MASTER_ADMIN_PIN:
+    if data.username != MASTER_ADMIN_USERNAME or data.pin != MASTER_ADMIN_PIN:
         raise HTTPException(status_code=401, detail="Invalid admin credentials")
     
     token = create_token({"sub": "master_admin", "role": "admin"})
