@@ -62,7 +62,7 @@ export default function Dashboard() {
           {/* Logo */}
           <div className="p-6 border-b border-white/5">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-bold">AutoConnect</h1>
+              <h1 className="text-xl font-bold">Pace Path</h1>
               <button 
                 onClick={() => setSidebarOpen(false)}
                 className="lg:hidden p-2 rounded-lg hover:bg-white/5"
@@ -131,7 +131,7 @@ export default function Dashboard() {
             >
               <Menu className="w-6 h-6" />
             </button>
-            <h1 className="font-bold">AutoConnect</h1>
+            <h1 className="font-bold">Pace Path</h1>
             <Button
               onClick={handlePreview}
               size="sm"
