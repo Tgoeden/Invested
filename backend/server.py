@@ -353,14 +353,19 @@ async def register_salesperson(data: SalespersonCreate):
 
 @api_router.post("/auth/login")
 async def login_salesperson(data: SalespersonLogin):
-    salesperson = await db.salespersons.find_one({"email": data.email}, {"_id": 0})
+    # Case-insensitive email lookup
+    email_lower = data.email.lower()
+    salesperson = await db.salespersons.find_one(
+        {"email": {"$regex": f"^{email_lower}$", "$options": "i"}}, 
+        {"_id": 0}
+    )
     if not salesperson:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     if not verify_password(data.password, salesperson["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    token = create_token({"sub": salesperson["id"], "email": data.email})
+    token = create_token({"sub": salesperson["id"], "email": salesperson["email"]})
     
     return {
         "token": token,
