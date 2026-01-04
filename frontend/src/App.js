@@ -1,53 +1,173 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { Toaster } from "./components/ui/sonner";
+import { useEffect, useState } from "react";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Pages
+import BusinessCard from "./pages/BusinessCard";
+import JourneyWizard from "./pages/JourneyWizard";
+import AuthPage from "./pages/AuthPage";
+import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import SuspendedPage from "./pages/SuspendedPage";
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#050505' }}>
+        <div className="spinner" />
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+  
+  return children;
+};
+
+// Admin Route Component
+const AdminRoute = ({ children }) => {
+  const { user, loading, isAdmin } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#050505' }}>
+        <div className="spinner" />
+      </div>
+    );
+  }
+  
+  if (!user || !isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
+  
+  return children;
+};
+
+// Service Worker Registration
+const registerServiceWorker = async () => {
+  if ('serviceWorker' in navigator) {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const registration = await navigator.serviceWorker.register('/service-worker.js');
+      console.log('SW registered:', registration.scope);
+    } catch (error) {
+      console.log('SW registration failed:', error);
     }
-  };
+  }
+};
+
+function AppContent() {
+  const [pwaPrompt, setPwaPrompt] = useState(null);
+  const [showInstallBanner, setShowInstallBanner] = useState(false);
 
   useEffect(() => {
-    helloWorldApi();
+    registerServiceWorker();
+
+    // Capture install prompt
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setPwaPrompt(e);
+      // Show banner after 3 seconds
+      setTimeout(() => setShowInstallBanner(true), 3000);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
   }, []);
 
+  const handleInstall = async () => {
+    if (!pwaPrompt) return;
+    
+    pwaPrompt.prompt();
+    const { outcome } = await pwaPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+      setShowInstallBanner(false);
+    }
+    setPwaPrompt(null);
+  };
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/card/:salespersonId" element={<BusinessCard />} />
+        <Route path="/journey/:salespersonId" element={<JourneyWizard />} />
+        <Route path="/journey/:salespersonId/:customerId" element={<JourneyWizard />} />
+        <Route path="/suspended/:salespersonId" element={<SuspendedPage />} />
+        
+        {/* Auth Routes */}
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/admin" element={<AuthPage isAdmin />} />
+        
+        {/* Payment Routes */}
+        <Route path="/payment/success" element={<PaymentSuccess />} />
+        
+        {/* Protected Routes */}
+        <Route path="/dashboard/*" element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        } />
+        
+        {/* Admin Routes */}
+        <Route path="/admin/dashboard" element={
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        } />
+        
+        {/* Default Route */}
+        <Route path="/" element={<Navigate to="/auth" replace />} />
+      </Routes>
+
+      {/* PWA Install Banner */}
+      {showInstallBanner && (
+        <div className="pwa-banner">
+          <div className="flex items-center justify-between max-w-md mx-auto">
+            <div>
+              <p className="font-semibold text-sm">Add to Home Screen</p>
+              <p className="text-xs text-zinc-400">Install for quick access</p>
+            </div>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setShowInstallBanner(false)}
+                className="btn-ghost text-xs"
+              >
+                Later
+              </button>
+              <button 
+                onClick={handleInstall}
+                className="btn-primary text-sm py-2 px-4"
+              >
+                Install
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Toaster position="top-center" richColors />
+    </>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <AppContent />
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
