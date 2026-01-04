@@ -776,6 +776,95 @@ async def update_pin(data: PinUpdate, salesperson: dict = Depends(get_current_sa
     )
     return {"success": True}
 
+# ============== ROUTES: FILE UPLOAD ==============
+ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+
+@api_router.post("/upload/image")
+async def upload_image(
+    request: Request,
+    file: UploadFile = File(...),
+    image_type: str = "logo",  # logo or profile
+    salesperson: dict = Depends(get_current_salesperson)
+):
+    """Upload an image file (logo or profile photo)"""
+    # Validate file type
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(status_code=400, detail="Invalid file type. Allowed: JPEG, PNG, WebP, GIF")
+    
+    # Read file content
+    content = await file.read()
+    
+    # Validate file size
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail="File too large. Maximum size: 5MB")
+    
+    # Generate unique filename
+    file_ext = file.filename.split('.')[-1] if '.' in file.filename else 'png'
+    filename = f"{salesperson['id']}_{image_type}_{uuid.uuid4().hex[:8]}.{file_ext}"
+    
+    # Save file
+    file_path = UPLOADS_DIR / filename
+    with open(file_path, 'wb') as f:
+        f.write(content)
+    
+    # Generate URL
+    host_url = str(request.base_url).rstrip('/')
+    image_url = f"{host_url}/api/uploads/{filename}"
+    
+    # Update salesperson's card config
+    field_name = "logo_url" if image_type == "logo" else "profile_photo_url"
+    await db.salespersons.update_one(
+        {"id": salesperson["id"]},
+        {"$set": {f"card_config.design.{field_name}": image_url}}
+    )
+    
+    return {"success": True, "url": image_url, "filename": filename}
+
+@api_router.get("/uploads/{filename}")
+async def get_uploaded_file(filename: str):
+    """Serve uploaded files"""
+    file_path = UPLOADS_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    # Determine content type
+    ext = filename.split('.')[-1].lower()
+    content_types = {
+        'jpg': 'image/jpeg',
+        'jpeg': 'image/jpeg',
+        'png': 'image/png',
+        'webp': 'image/webp',
+        'gif': 'image/gif'
+    }
+    content_type = content_types.get(ext, 'application/octet-stream')
+    
+    return FileResponse(file_path, media_type=content_type)
+
+@api_router.delete("/upload/image/{image_type}")
+async def delete_image(image_type: str, salesperson: dict = Depends(get_current_salesperson)):
+    """Delete an uploaded image"""
+    field_name = "logo_url" if image_type == "logo" else "profile_photo_url"
+    
+    # Get current URL
+    current_config = salesperson.get("card_config", {}).get("design", {})
+    current_url = current_config.get(field_name, "")
+    
+    # Delete file if it's a local upload
+    if current_url and "/api/uploads/" in current_url:
+        filename = current_url.split("/")[-1]
+        file_path = UPLOADS_DIR / filename
+        if file_path.exists():
+            file_path.unlink()
+    
+    # Clear the URL in config
+    await db.salespersons.update_one(
+        {"id": salesperson["id"]},
+        {"$set": {f"card_config.design.{field_name}": ""}}
+    )
+    
+    return {"success": True}
+
 # ============== ROUTES: JOURNEY CONFIG ==============
 @api_router.put("/journey/config")
 async def update_journey_config(config: JourneyConfig, salesperson: dict = Depends(get_current_salesperson)):
