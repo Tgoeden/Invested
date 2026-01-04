@@ -87,12 +87,13 @@ class SalespersonResponse(BaseModel):
     pin: str
 
 class CardDesign(BaseModel):
-    background_color: str = "#0f0f10"
-    accent_color: str = "#3b82f6"
+    background_color: str = "#050505"
+    accent_color: str = "#8b5cf6"        # Purple - premium default
+    secondary_accent: str = "#ef4444"     # Red - premium default
     text_color: str = "#ffffff"
-    secondary_text_color: str = "#a1a1aa"
+    secondary_text_color: str = "#d4d4d8"
     border_style: str = "solid"
-    border_texture: str = "carbon_fiber"
+    border_texture: str = "carbon_fiber"  # Premium default
     border_thickness: int = 2
     border_radius: int = 16
     header_font: str = "Chivo"
