@@ -40,6 +40,10 @@ export default function CardEditor() {
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingProfile, setUploadingProfile] = useState(false);
+  const logoInputRef = useRef(null);
+  const profileInputRef = useRef(null);
 
   useEffect(() => {
     if (user?.card_config) {
@@ -65,6 +69,53 @@ export default function CardEditor() {
       toast.error('Failed to save');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (file, imageType) => {
+    if (!file) return;
+    
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Invalid file type. Use JPEG, PNG, WebP, or GIF');
+      return;
+    }
+    
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File too large. Maximum size is 5MB');
+      return;
+    }
+    
+    const setUploading = imageType === 'logo' ? setUploadingLogo : setUploadingProfile;
+    setUploading(true);
+    
+    try {
+      const result = await api.uploadImage(file, imageType);
+      updateDesign(imageType === 'logo' ? 'logo_url' : 'profile_photo_url', result.url);
+      await refreshUser();
+      toast.success(`${imageType === 'logo' ? 'Logo' : 'Profile photo'} uploaded!`);
+    } catch (error) {
+      toast.error('Failed to upload image');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDeleteImage = async (imageType) => {
+    const setUploading = imageType === 'logo' ? setUploadingLogo : setUploadingProfile;
+    setUploading(true);
+    
+    try {
+      await api.deleteImage(imageType);
+      updateDesign(imageType === 'logo' ? 'logo_url' : 'profile_photo_url', '');
+      await refreshUser();
+      toast.success('Image removed');
+    } catch (error) {
+      toast.error('Failed to remove image');
+    } finally {
+      setUploading(false);
     }
   };
 
