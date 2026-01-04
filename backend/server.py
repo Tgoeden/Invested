@@ -662,7 +662,7 @@ async def update_pin(data: PinUpdate, salesperson: dict = Depends(get_current_sa
     
     await db.salespersons.update_one(
         {"id": salesperson["id"]},
-        {"$set": {"pin": pin}}
+        {"$set": {"pin": data.pin}}
     )
     return {"success": True}
 
