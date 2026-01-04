@@ -162,10 +162,12 @@ class AutoSalesAPITester:
             self.run_test("Update Card Config", "PUT", "card/config", 200, card_config)
             
             # Test update app name
-            self.run_test("Update App Name", "PUT", "card/app-name", 200, "Mike's Auto Connect")
+            app_name_data = {"app_name": "Mike's Auto Connect"}
+            self.run_test("Update App Name", "PUT", "card/app-name", 200, app_name_data)
             
             # Test update PIN
-            self.run_test("Update PIN", "PUT", "card/pin", 200, "1234")
+            pin_data = {"pin": "1234"}
+            self.run_test("Update PIN", "PUT", "card/pin", 200, pin_data)
 
     def test_customer_functionality(self):
         """Test customer management"""
