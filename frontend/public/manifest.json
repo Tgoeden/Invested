@@ -1,0 +1,26 @@
+{
+  "short_name": "AutoConnect",
+  "name": "AutoConnect - Digital Business Card",
+  "description": "Premium digital business card platform for automotive sales professionals",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0f0f10",
+  "background_color": "#050505",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "prefer_related_applications": false
+}
