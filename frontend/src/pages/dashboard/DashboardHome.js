@@ -228,21 +228,47 @@ export default function DashboardHome() {
       <div className="card bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/20">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-bold">Share Your Digital Card</h3>
+            <h3 className="text-xl font-bold">
+              {user?.subscription_status === 'active' || user?.subscription_status === 'grace' 
+                ? 'Share Your Digital Card' 
+                : 'Preview Your Digital Card'}
+            </h3>
             <p className="text-zinc-400 mt-1">
-              Send your card link to potential customers to start their journey
+              {user?.subscription_status === 'active' || user?.subscription_status === 'grace'
+                ? 'Send your card link to potential customers to start their journey'
+                : 'Complete your subscription to share with customers'}
             </p>
           </div>
-          <Button
-            onClick={() => {
-              navigator.clipboard.writeText(`${window.location.origin}/card/${user?.id}`);
-              toast.success('Card link copied!');
-            }}
-            className="btn-primary whitespace-nowrap"
-            data-testid="copy-card-link-btn"
-          >
-            Copy Card Link
-          </Button>
+          <div className="flex gap-3">
+            <Button
+              onClick={() => window.open(`/card/${user?.id}?preview=true`, '_blank')}
+              variant="outline"
+              className="bg-white/5 border-white/10 hover:bg-white/10"
+              data-testid="preview-card-link-btn"
+            >
+              Preview Card
+            </Button>
+            {(user?.subscription_status === 'active' || user?.subscription_status === 'grace') ? (
+              <Button
+                onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/card/${user?.id}`);
+                  toast.success('Card link copied!');
+                }}
+                className="btn-primary whitespace-nowrap"
+                data-testid="copy-card-link-btn"
+              >
+                Copy Share Link
+              </Button>
+            ) : (
+              <Button
+                onClick={() => window.location.href = '/dashboard/billing'}
+                className="btn-primary whitespace-nowrap"
+                data-testid="subscribe-now-btn"
+              >
+                Subscribe to Share
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>
