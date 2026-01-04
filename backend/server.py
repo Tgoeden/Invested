@@ -729,8 +729,12 @@ async def get_customer(customer_id: str):
         raise HTTPException(status_code=404, detail="Customer not found")
     return customer
 
+class JourneyUpdate(BaseModel):
+    stage: int
+    answers: Dict[str, Any]
+
 @api_router.put("/customers/{customer_id}/journey")
-async def update_customer_journey(customer_id: str, stage: int, answers: Dict[str, Any]):
+async def update_customer_journey(customer_id: str, data: JourneyUpdate):
     """Update customer journey progress"""
     customer = await db.customers.find_one({"id": customer_id}, {"_id": 0})
     if not customer:
