@@ -293,6 +293,42 @@ h1, h2, h3, h4, h5, h6 {
   transition: width 0.5s ease-out;
 }
 
+/* Select/Dropdown styling - SOLID backgrounds */
+[data-radix-popper-content-wrapper] {
+  z-index: 100 !important;
+}
+
+[role="listbox"],
+[data-radix-select-viewport],
+.select-content {
+  background-color: #18181b !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: none !important;
+}
+
+[role="option"],
+[data-radix-select-item] {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  padding: 10px 12px !important;
+  cursor: pointer !important;
+}
+
+[role="option"]:hover,
+[role="option"][data-highlighted],
+[data-radix-select-item]:hover,
+[data-radix-select-item][data-highlighted] {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  outline: none !important;
+}
+
+[role="option"][data-state="checked"],
+[data-radix-select-item][data-state="checked"] {
+  background-color: rgba(59, 130, 246, 0.3) !important;
+}
+
 /* Temperature badges */
 .badge-hot {
   background: rgba(239, 68, 68, 0.2);
