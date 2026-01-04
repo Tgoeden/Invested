@@ -390,7 +390,8 @@ async def login_salesperson(data: SalespersonLogin):
             "title": salesperson.get("title", "Sales Professional"),
             "subscription_status": salesperson.get("subscription_status", "pending"),
             "app_name": salesperson.get("app_name", ""),
-            "pin": salesperson.get("pin", "1234")
+            "pin": salesperson.get("pin", "1234"),
+            "onboarding_complete": salesperson.get("onboarding_complete", False)
         }
     }
 
@@ -410,8 +411,18 @@ async def get_me(salesperson: dict = Depends(get_current_salesperson)):
         "pin": salesperson.get("pin", "1234"),
         "card_config": salesperson.get("card_config", {}),
         "journey_config": salesperson.get("journey_config", {}),
-        "sales_goals": salesperson.get("sales_goals", {})
+        "sales_goals": salesperson.get("sales_goals", {}),
+        "onboarding_complete": salesperson.get("onboarding_complete", False)
     }
+
+@api_router.post("/auth/complete-onboarding")
+async def complete_onboarding(salesperson: dict = Depends(get_current_salesperson)):
+    """Mark onboarding as complete"""
+    await db.salespersons.update_one(
+        {"id": salesperson["id"]},
+        {"$set": {"onboarding_complete": True}}
+    )
+    return {"success": True}
 
 # ============== ROUTES: MASTER ADMIN ==============
 class AdminLogin(BaseModel):
