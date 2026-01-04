@@ -9,8 +9,11 @@ const getAuthHeaders = () => {
 
 export const api = {
   // Card Config
-  getCardConfig: async (salespersonId) => {
-    const response = await axios.get(`${API_URL}/card/config/${salespersonId}`);
+  getCardConfig: async (salespersonId, preview = false) => {
+    const url = preview 
+      ? `${API_URL}/card/config/${salespersonId}?preview=true`
+      : `${API_URL}/card/config/${salespersonId}`;
+    const response = await axios.get(url);
     return response.data;
   },
 
@@ -146,6 +149,20 @@ export const api = {
   // Admin
   getAllSalespersons: async () => {
     const response = await axios.get(`${API_URL}/admin/salespersons`, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
+  createDemoAccount: async (data) => {
+    const response = await axios.post(`${API_URL}/admin/create-demo`, data, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
+  deleteSalesperson: async (salespersonId) => {
+    const response = await axios.delete(`${API_URL}/admin/salespersons/${salespersonId}`, {
       headers: getAuthHeaders()
     });
     return response.data;
